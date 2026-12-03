@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H&S Inspection App</title>
+  <meta name="theme-color" content="#4776E6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="H&S Inspection">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root { --primary: #4776E6; --secondary: #8E54E9; --success: #00b09b; --success-dark: #96c93d; --dark: #2d3436; --danger: #ff4757; --white: #ffffff; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+    .container { width: 100%; max-width: 480px; background: var(--white); padding: 35px 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+    h2, h3 { text-align: center; color: var(--dark); font-weight: 600; margin-bottom: 25px; }
+    .form-group { margin-bottom: 20px; position: relative; }
+    .dynamic-group { padding: 15px; border-radius: 10px; background-color: #fcfcfc; border: 1px solid #eee; margin-bottom: 20px; }
+    .form-group label, .dynamic-group label.q-label { display: block; font-weight: 500; margin-bottom: 8px; color: #2d3436; font-size: 14px; line-height: 1.4; }
+    select, input[type="text"], input[type="password"], textarea { width: 100%; padding: 14px; box-sizing: border-box; border: 2px solid #ecf0f1; border-radius: 10px; font-size: 14px; font-family: 'Poppins', sans-serif; transition: all 0.3s; background-color: #fcfcfc; outline: none; }
+    select:focus, input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.1); }
+    textarea { resize: vertical; min-height: 80px; }
+    .btn { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 14px 15px; border: none; cursor: pointer; width: 100%; font-size: 16px; font-weight: 500; border-radius: 10px; margin-bottom: 12px; transition: transform 0.2s, box-shadow 0.2s; font-family: 'Poppins', sans-serif; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(142, 84, 233, 0.3); }
+    .btn:disabled { opacity: .7; cursor: wait; transform: none; }
+    .btn-success { background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%); }
+    .btn-secondary { background: #dfe6e9; color: var(--dark); }
+    .btn-secondary:hover { background: #b2bec3; transform: translateY(0); box-shadow: none; }
+    .btn-link { background: none; border: none; color: #636e72; font-size: 12px; cursor: pointer; font-family: 'Poppins', sans-serif; text-decoration: underline; }
+    .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+    .card-btn { background-color: var(--white); border: 2px solid #f1f2f6; color: var(--dark); padding: 20px 10px; font-size: 14px; font-weight: 600; border-radius: 15px; cursor: pointer; transition: all 0.3s; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif; }
+    .card-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-4px); box-shadow: 0 10px 20px rgba(71, 118, 230, 0.1); }
+    .btn-icon { font-size: 32px; margin-bottom: 8px; }
+
+    .tabs-container { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: #f1f2f6; color: #636e72; cursor: pointer; font-weight: 600; border-radius: 10px; transition: 0.3s; font-family: 'Poppins', sans-serif; }
+    .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(71, 118, 230, 0.2); }
+    .stat-card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02); transition: 0.3s; cursor: pointer; position: relative; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.08); border-color: #dcdde1; }
+    .stat-title { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .stat-data { display: flex; justify-content: space-around; font-size: 12px; color: #636e72; background: #f8f9fa; padding: 10px 5px; border-radius: 8px; }
+    .stat-value { font-weight: bold; font-size: 16px; color: var(--primary); display: block; margin-top: 5px; }
+    .stat-rate { font-weight: bold; font-size: 16px; display: block; margin-top: 5px; }
+    .rate-high { color: var(--success); }
+    .rate-med { color: #f39c12; }
+    .rate-low { color: var(--danger); }
+
+    .detail-item { background: #fcfcfc; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+    .detail-q { font-weight: 500; font-size: 13px; margin-bottom: 10px; color: var(--dark); line-height: 1.4; }
+    .progress-bar-bg { background: #e0e0e0; border-radius: 10px; height: 8px; width: 100%; overflow: hidden; margin-top: 8px; margin-bottom: 5px; }
+    .progress-bar-fill { height: 100%; border-radius: 10px; transition: width 0.8s ease-in-out; }
+    .detail-stats { display: flex; justify-content: space-between; font-size: 12px; color: #636e72; font-weight: 500; }
+
+    .inspector-dash-card { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 14px; padding: 15px; margin-bottom: 20px; }
+    .dash-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .dash-box { border-radius: 10px; padding: 10px; text-align: center; background: #fff; border: 1px solid #eee; }
+    .dash-box.dash-done { border-left: 4px solid var(--success); }
+    .dash-box.dash-rem { border-left: 4px solid var(--danger); }
+    .dash-num { font-size: 20px; font-weight: 600; display: block; line-height: 1.2; }
+    .dash-done .dash-num { color: var(--success); }
+    .dash-rem .dash-num { color: var(--danger); }
+    .dash-lbl { font-size: 11px; color: #636e72; font-weight: 500; }
+    .badge-group-title { font-size: 11px; font-weight: 600; color: #636e72; margin: 8px 0 5px; }
+    .badge-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge-done { background: #e8f8f5; color: #00897b; border: 1px solid #b2dfdb; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+    .badge-pending { background: #fff5f5; color: var(--danger); border: 1px solid #ffd6d6; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; cursor: pointer; font-family: 'Poppins', sans-serif; }
+    .badge-pending:hover { background: #ffe3e3; }
+    .history-scroll { max-height: 180px; overflow-y: auto; padding-right: 4px; }
+    .history-day { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .history-day-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--primary); margin-bottom: 5px; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--dark); padding: 3px 0; border-top: 1px dashed #f1f2f6; }
+    .freq-pill { background: #eef2ff; color: var(--primary); padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; margin-left: 4px; }
+
+    .action-container { display: none; margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px; }
+    input[type="file"] { display: none; }
+    .file-upload-label { display: flex; align-items: center; justify-content: center; padding: 12px; border: 2px dashed var(--danger); border-radius: 8px; background-color: #fff5f5; color: var(--danger); cursor: pointer; font-weight: 500; transition: 0.3s; text-align: center; font-size: 13px; }
+    .file-upload-label:hover { background-color: #ffe3e3; }
+    .remark-input { margin-bottom: 12px; background-color: #fff5f5 !important; border-color: #ffd6d6 !important; }
+    .error-highlight { border: 2px solid var(--danger) !important; background-color: #fff5f5; }
+
+    #inspector-page, #manager-page, #loading, #main-menu-view, #sub-menu-view, #form-view, #manager-dashboard-main, #manager-details-view { display: none; }
+    #loading { text-align: center; color: var(--primary); font-weight: 500; margin-top: 15px; font-size: 14px; }
+    .fade-in { animation: fadeIn 0.4s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .top-row h3 { margin: 0; }
+  </style>
+</head>
+<body>
+
+<div class="container fade-in">
+  <h2 id="main-title">H&S Inspection App</h2>
+
+  <div id="login-page">
+    <div class="form-group"><label>Username</label><input type="text" id="username" placeholder="Enter username" autocomplete="username"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="password" placeholder="Enter password" autocomplete="current-password"></div>
+    <button class="btn" id="login-btn" onclick="login()">Sign In</button>
+    <div id="loading">Authenticating...</div>
+  </div>
+
+  <!-- Inspector Views -->
+  <div id="inspector-page">
+    <div class="top-row">
+      <h3 style="text-align: left; font-size: 18px; color: #636e72;">Hello, <span id="inspector-name-display" style="color: var(--primary);"></span></h3>
+      <button class="btn-link" onclick="logout()">Sign out</button>
+    </div>
+    <div id="main-menu-view" class="fade-in">
+      <div id="inspector-dashboard" class="inspector-dash-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:600; font-size:14px; color:var(--dark);">📋 Today's Daily Progress</span>
+          <span id="insp-today-date" style="font-size:12px; color:#636e72;"></span>
+        </div>
+        <div class="dash-summary-grid">
+          <div class="dash-box dash-done">
+            <span class="dash-num" id="insp-completed-count">0</span>
+            <span class="dash-lbl">Completed</span>
+          </div>
+          <div class="dash-box dash-rem">
+            <span class="dash-num" id="insp-remaining-count">0</span>
+            <span class="dash-lbl">Remaining</span>
+          </div>
+        </div>
+        <div class="progress-bar-bg" style="margin-bottom:10px;">
+          <div id="insp-progress-fill" class="progress-bar-fill" style="width:0%; background:var(--success);"></div>
+        </div>
+        <div id="insp-daily-lists"></div>
+        <div style="margin-top:12px; border-top:1px solid #e9ecef; padding-top:10px;">
+          <div style="font-weight:600; font-size:13px; color:var(--dark); margin-bottom:8px;">🗓️ My Inspections (Day by Day)</div>
+          <div id="insp-history-list" class="history-scroll"></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:0;">Inspection Frequency</h3>
+      <button class="card-btn" style="width: 100%; margin-bottom: 15px; flex-direction: row; justify-content: start; padding: 15px 20px;" onclick="showSubMenu('Daily')"><span class="btn-icon" style="margin-bottom: 0; margin-right: 15px;">📅</span> Daily Inspections</button>
+      <button class="card-btn" style="width: 100%; margin-bottom: 15px; flex-direction: row; justify-content: start; padding: 15px 20px;" onclick="showSubMenu('Weekly')"><span class="btn-icon" style="margin-bottom: 0; margin-right: 15px;">📆</span> Weekly Inspections</button>
+      <button class="card-btn" style="width: 100%; margin-bottom: 15px; flex-direction: row; justify-content: start; padding: 15px 20px;" onclick="showSubMenu('Monthly')"><span class="btn-icon" style="margin-bottom: 0; margin-right: 15px;">🗓️</span> Monthly Inspections</button>
+    </div>
+    <div id="sub-menu-view" class="fade-in">
+      <h3 id="sub-menu-title"></h3>
+      <div id="sub-menu-buttons" class="grid-container"></div>
+      <button class="btn btn-secondary" onclick="backToMainMenu()">⬅ Back</button>
+    </div>
+    <div id="form-view" class="fade-in">
+      <h3 id="form-title" style="color: var(--secondary);"></h3>
+      <form id="inspectionForm" onsubmit="handleFormSubmit(event)">
+        <div id="dynamic-questions-container"></div>
+        <button type="submit" class="btn btn-success" style="margin-top: 20px;">Submit Report</button>
+        <button type="button" class="btn btn-secondary" onclick="backToSubMenu()">⬅ Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manager Dashboard Views -->
+  <div id="manager-page" class="fade-in">
+    <div id="manager-dashboard-main">
+      <div class="top-row">
+        <h3>👨‍💼 Manager Dashboard</h3>
+        <button class="btn-link" onclick="logout()">Sign out</button>
+      </div>
+      <div class="tabs-container">
+        <button class="tab-btn active" id="tab-Daily" onclick="renderManagerTab('Daily')">Daily</button>
+        <button class="tab-btn" id="tab-Weekly" onclick="renderManagerTab('Weekly')">Weekly</button>
+        <button class="tab-btn" id="tab-Monthly" onclick="renderManagerTab('Monthly')">Monthly</button>
+      </div>
+      <div id="manager-stats-container" class="grid-container"></div>
+      <hr style="border: 0; height: 1px; background: #eee; margin: 20px 0;">
+      <a href="https://docs.google.com/spreadsheets/d/1PKpRgfjc3YVK-RFIOUV-bvz4MgsqW-hk3Iv9otDOJLg/edit?usp=sharing" target="_blank" rel="noopener" style="text-decoration: none;">
+        <button class="btn">📊 Open Live Database </button>
+      </a>
+    </div>
+
+    <div id="manager-details-view" class="fade-in">
+      <h3 id="manager-details-title" style="color: var(--primary); margin-top:0;"></h3>
+      <p style="text-align:center; font-size:13px; color:#636e72; margin-top:-15px; margin-bottom:20px;">Detailed Analysis per Question</p>
+      <div id="manager-details-content" style="max-height: 400px; overflow-y: auto; padding-right: 5px;"></div>
+      <button class="btn btn-secondary" style="margin-top: 20px;" onclick="backToManagerDashboard()">⬅ Back to Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =====================================================================
+  //  CONFIG: the Apps Script Web App URL (ends with /exec)
+  // =====================================================================
+  var API_URL = "https://script.google.com/macros/s/AKfycby4n4sXDbYh5QDD921Fnd7AnJEsNEUcGvXXCtfj1mh8U0jyIbwQOZHkDT8oSPOh5jc/exec";
+
+  var session = { token: "", username: "", role: "" };
+  var currentUsername = "";
+  var currentFrequency = "";
+  var currentCategory = "";
+  var globalStats = {};
+
+  var DAILY = ["MHEs", "Docks", "Racks", "Fire System", "Electric Room", "Emergency Preparedness", "Elevator", "Pick Tower", "Cafeteria", "Open yard"];
+  var WEEKLY = ["Fire Fighting - CFC3", "Fire Fighting - CFC4", "Frist Aid Cases", "Facility"];
+  var MONTHLY = ["Documentation", "Inspection"];
+
+  // ------------------------------ API layer (replaces google.script.run)
+  function api(action, data) {
+    var body = { action: action, token: session.token };
+    if (data) for (var k in data) body[k] = data[k];
+    return fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight
+      body: JSON.stringify(body)
+    }).then(function (res) { return res.json(); })
+      .then(function (json) {
+        if (json.authError) { logout(true); throw new Error("Session expired. Please sign in again."); }
+        if (!json.ok) throw new Error(json.message || "Request failed");
+        return json.data;
+      });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var categoryImages = { "MHEs": "🚜", "Docks": "🚛", "Racks": "🏗️", "Fire System": "🧯", "Electrical": "⚡", "Open yard": "🚧", "Fire Fighting - CFC3": "🧯", "Fire Fighting - CFC4": "🧯", "Frist Aid Cases": "🚑", "Facility": "🏢", "Documentation": "📋", "Inspection": "📊", "Electric Room": "🔌", "Emergency Preparedness": "🚨", "Elevator": "🛗", "Pick Tower": "🏢", "Cafeteria": "🍽️" };
+
+  var categoryQuestions = {
+    "MHEs": [
+      "Date & Location",
+      "Did the operator conduct the daily checklist?",
+      "Are there any leaks inside the charging room?",
+      "Are the room clear from tools/items stored inside?",
+      "Is the path to the charging room clear from obstacles?",
+      "Are the safety signs exist and posted?", "Are all cables insulated or not corroded?",
+      "Is the eye wash station accessible and functional?",
+      "Are the batteries properly secured in the MHE?"
+    ],
+    "Docks": [
+      "Date & Location",
+      "Is the area around the gate free of any obstacles?",
+      "Are the lifting wires tightened well and without any cuts, squeezing, or twisting?",
+      "Are the power wires around the gate well insulated?",
+      "Is there a manual leveler next to the gate?",
+      "After testing, does it work without any problems?"
+    ],
+    "Racks": [
+      "Date & Area & Location",
+      "Is the side barrier exists and in a good condition?",
+      "Is the frame protector exist and in good condition?",
+      "Is the row spacer exist in frames (Inspect random sample ) ?",
+      "Through a visual inspection, are the beams well fixed and there are no shocks ?",
+      "Are the safety pins are exist ?",
+      "Through a visual inspection, are all frames in good condition? free from any damage, shock, or other issues?",
+      "Is the storage area clean, tidy, and satisfy all 5S conditions?",
+      "Is the RT aisle pathway area clear and safe for work?",
+      "Is the employees walkway clear, clear, and clearly segregated from the RT pathway?",
+      "At the high level, is the height of the items appropriate to the standard for storage on the shelf at Noon?",
+      "Did high stack area have a good lighting condition ?",
+      "By inspecting the man cage, is the cage in a good condition for safe usage , is the body harness present, in good condition and ready for use?",
+      "Are all items stored on the rack within the confines of the pallet? there are no items exposed from pallets?"
+    ],
+    "Fire System": [
+      "Area & Date & Location",
+      "By inspecting the area, Is the fire Extinguisher / fire hose reel easily accessible without any obstacles?",
+      "Through a visual inspection, is the pressure gauge in the green zone and the safety fuse present?",
+      "Is the monthly inspection card available and signed for the last month?",
+      "By visual inspection is the zone control valves in good and suitable pressure?",
+      "Is the path to the pump room clear?",
+      "Through visual inspection, there are no indicators of leakage?",
+      "By inspecting the pump control unit, is it in automatic operation mode?",
+      "Check the valves for each pump to ensure that there is no valve that is completely or partially closed?",
+      "Is the room clean and has safety signs?",
+      "Is the room locked and inaccessible?"
+    ],
+    "Electric Room": [
+      "Area & Date & Location",
+      "There is no items tools storage inside the room ?",
+      "Are the extinguishers in good condition?",
+      "Are the electrical panels protected by barriers ?",
+      "Is the room well ventilated?",
+      "Are the electrical panels contain a metal mirror?",
+      "Are the wires inside the panel well organized ?",
+      "Are the switches inside the panels addressed and labeled l?"
+    ],
+    "Emergency Preparedness": [
+      "Date & Location",
+      "Is the emergency route free of any obstructions?",
+      "Are the emergency doors ready for use?",
+      "Is the assembly point clear and accessible ?",
+      "Are the first aid boxes complete and ready for use, Are the first aiders numbers posted ?",
+      "Are the stairs free of obstructions?",
+      "Is the handrail safe and free of sharp edges?"
+    ],
+    "Elevator": [
+      "Is the elevator body free of any hits at all levels?",
+      "Check the safety lock of doors,  try to open the elevator door while the cabin is not there or in a moving mode. Is the door tightly closed?",
+      "Is the space surrounding the elevator door free of obstructions?",
+      "Are items transported inside the elevator using pallets?",
+      "Is the lighting condition is good inside and outside the cabin?",
+      "When using the elevator, there are no abnormal sounds?"
+    ],
+    "Pick Tower": [
+      "Area - Date",
+      "While passing through the pickup tower, is the lighting  condition is good, lights are well fixed?",
+      "Are the shelves in good condition?",
+      "No items are at falling hazard or damaged ?",
+      "There are no sharp edges?",
+      "Is the floor in good condition and is there no risk of tripping and slipping?",
+      "Are the auxiliary tools (satires, trolleys, , totes) in good condition for safe use?",
+      "Is the loading gate fixed well and the gate open/closed smoothly?"
+    ],
+    "Cafeteria": [
+      "Date & Location",
+      "Are floors clean, dry and in good condition?",
+      "Is food stored in a cooled (freezer) Environment?",
+      "By inspecting the refrigerator, is it in good condition and the temperature is suitable for storage?",
+      "Are food  tools cleaned / washed with hot water and detergents ?",
+      "Does the food prepares follow the color code of its cutting boards?",
+      "Is the food prepares clothes clean and wearing protective equipment (medical gloves - chef hat - apron)?",
+      "Does the buffet worker hold a health certificate?",
+      "Is waste disposed of periodically?",
+      "Have the water filters been changed? Is there a record of maintenance dates for the filter?",
+      "Check the expiry date, are all foods not expired?",
+      "Is the place well ventilated and suitable for making food?"
+    ],
+    "Open yard": [
+      "Date & Location",
+      "Is the FM team’s work area safe and equipped for hot work?",
+      "Are the barriers between the loading dock gates in a good condition?",
+      "After walking for 10 minutes through a visual inspection, there are no problems with the floors?",
+      "there are no storage of tools, scrap, or anything else around the warehouse?",
+      "Is the smoking area free of any flammable materials?",
+      "Is there an extinguisher and cigarette bin near the smoking area? What is its condition?",
+      "Is the area around the WH clean and the H.K conditions is satisfied ?"
+    ],
+    "Fire Fighting - CFC3": [
+      "Sub-Zone 1 Pressure {Last Mile}", "Valve Condition",
+      "Sub-Zone 2 Pressure {Studio}", "Valve Condition",
+      "Main -Zone 1 Pressure {D.B} ", "Valve Condition",
+      "Main -Zone 2 Pressure {Old Tower}", "Valve Condition",
+      "Sub-Zone 3 Pressure {Old Tower}", "Valve Condition",
+      "Main-Zone 3 Pressure {New Tower}", "Valve Condition",
+      "Fire Hose-Zone Pressure {New tower 159}", "Valve Condition",
+      "Sub-Zone 4 Pressure {New Tower 146}", "Valve Condition",
+      "Main-Zone 4 Pressure {New Tower 149}", "Valve Condition",
+      "Sub-Zone 5 Pressure {New Tower 150}", "Valve Condition",
+      "Sub-Zone 6 Pressure {New Tower 153}", "Valve Condition"
+    ],
+    "Fire Fighting - CFC4": [
+      "Main-Zone 1 Pressure {CFC4}", "Valve Condition",
+      "Main-Zone 2 Pressure {CFC4}", "Valve Condition",
+      "Main-Zone 3 Pressure {CFC4}", "Valve Condition"
+    ],
+    "Frist Aid Cases": [
+      "Area - Date",
+      "Are emergency exits clear of all obstructions?",
+      "Are safety signs visible and intact?"
+    ],
+    "Facility": [
+      "Area - Date",
+      "Are facility structures and lighting in good condition?",
+      "Is overall housekeeping satisfying standard conditions?"
+    ],
+    "Documentation": [
+      "Date & Area",
+      "Are all monthly compliance registers fully signed?",
+      "Are safety logs up to date?"
+    ],
+    "Inspection": [
+      "Date & Area",
+      "Has the monthly comprehensive audit been completed?",
+      "Are non-compliance action items tracked and resolved?"
+    ]
+  };
+
+  // ------------------------------ navigation / history
+  function show(id, on) { document.getElementById(id).style.display = on ? "block" : "none"; }
+
+  window.onload = function () {
+    history.replaceState({ page: 'login' }, "", "");
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+    document.getElementById("password").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+    // auto sign-in if a saved session exists
+    try {
+      var saved = JSON.parse(localStorage.getItem("hs_session") || "null");
+      if (saved && saved.token) { session = saved; enterApp(true); }
+    } catch (e) {}
+  };
+
+  window.onpopstate = function (event) {
+    if (!event.state) return;
+    var state = event.state;
+    if (state.page === 'login') {
+      if (session.token) { history.pushState({ page: session.role === 'Manager' ? 'manager' : 'mainMenu' }, "", ""); return; }
+      show("login-page", true); show("main-title", true);
+      show("inspector-page", false); show("manager-page", false);
+    } else if (state.page === 'manager') {
+      show("manager-page", true); show("manager-dashboard-main", true); show("manager-details-view", false);
+      show("login-page", false); show("main-title", false);
+    } else if (state.page === 'managerDetails') {
+      show("manager-dashboard-main", false); show("manager-details-view", true);
+    } else if (state.page === 'mainMenu') {
+      show("inspector-page", true); show("login-page", false); show("main-title", false);
+      showMainMenu(true);
+    } else if (state.page === 'subMenu') {
+      showSubMenu(state.freq, true);
+    } else if (state.page === 'form') {
+      openForm(state.cat, true);
+    }
+  };
+
+  // ------------------------------ login / logout
+  function setLoading(text) {
+    var el = document.getElementById("loading");
+    if (text) { el.innerText = text; el.style.display = "block"; } else el.style.display = "none";
+  }
+
+  function login() {
+    var user = document.getElementById("username").value;
+    var pass = document.getElementById("password").value;
+    if (user === "" || pass === "") { alert("Please enter both username and password."); return; }
+
+    var btn = document.getElementById("login-btn");
+    btn.disabled = true;
+    setLoading("Authenticating...");
+    session = { token: "", username: "", role: "" };
+
+    api("login", { username: user, password: pass }).then(function (r) {
+      session = { token: r.token, username: r.username, role: r.role };
+      localStorage.setItem("hs_session", JSON.stringify(session));
+      document.getElementById("password").value = "";
+      return enterApp(false);
+    }).catch(function (err) {
+      setLoading(null);
+      alert(err.message);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function enterApp(fromSaved) {
+    currentUsername = session.username;
+    if (session.role === "Manager") {
+      setLoading("Loading Dashboard Data...");
+      return api("getDashboardData").then(function (statsData) {
+        setLoading(null);
+        show("login-page", false); show("main-title", false);
+        globalStats = statsData;
+        show("manager-page", true); show("manager-dashboard-main", true); show("manager-details-view", false);
+        history.pushState({ page: 'manager' }, "", "");
+        renderManagerTab('Daily');
+      }).catch(function (err) { setLoading(null); if (!fromSaved) alert(err.message); });
+    }
+    document.getElementById("inspector-name-display").innerText = currentUsername;
+    setLoading("Loading Your Dashboard...");
+    return api("getInspectorDashboard").then(function (dashData) {
+      renderInspectorDashboard(dashData);
+    }).catch(function (err) {
+      if (!session.token) return; // logged out because of auth error
+      console.warn(err);
+    }).then(function () {
+      if (!session.token) { setLoading(null); return; }
+      setLoading(null);
+      show("login-page", false); show("main-title", false);
+      show("inspector-page", true);
+      showMainMenu();
+    });
+  }
+
+  function logout(expired) {
+    if (!expired && session.token) { try { api("logout"); } catch (e) {} }
+    session = { token: "", username: "", role: "" };
+    currentUsername = "";
+    localStorage.removeItem("hs_session");
+    show("inspector-page", false); show("manager-page", false);
+    show("login-page", true); show("main-title", true);
+    setLoading(null);
+    history.pushState({ page: 'login' }, "", "");
+  }
+
+  // ------------------------------ inspector dashboard
+  function renderInspectorDashboard(data) {
+    if (!data) return;
+    document.getElementById("insp-today-date").innerText = data.todayDate;
+    var doneCount = data.completedDaily.length;
+    var remCount = data.remainingDaily.length;
+    var total = data.totalDaily || 1;
+    var pct = Math.round((doneCount / total) * 100);
+
+    document.getElementById("insp-completed-count").innerText = doneCount + " / " + total;
+    document.getElementById("insp-remaining-count").innerText = remCount;
+    var fill = document.getElementById("insp-progress-fill");
+    fill.style.width = pct + "%";
+    fill.style.backgroundColor = pct === 100 ? "var(--success)" : (pct >= 50 ? "#f39c12" : "var(--primary)");
+
+    var listsDiv = document.getElementById("insp-daily-lists");
+    listsDiv.innerHTML = "";
+
+    if (doneCount > 0) {
+      var doneHtml = '<div class="badge-group-title">✅ Completed Today:</div><div class="badge-list">';
+      data.completedDaily.forEach(function (cat) {
+        doneHtml += '<span class="badge-done">' + (categoryImages[cat] || "✔") + ' ' + esc(cat) + '</span>';
+      });
+      listsDiv.innerHTML += doneHtml + '</div>';
+    }
+
+    if (remCount > 0) {
+      var remHtml = '<div class="badge-group-title">⏳ Remaining Today (Tap to start):</div><div class="badge-list">';
+      data.remainingDaily.forEach(function (cat) {
+        remHtml += '<button type="button" class="badge-pending" data-cat="' + esc(cat) + '">' + (categoryImages[cat] || "🔍") + ' ' + esc(cat) + '</button>';
+      });
+      listsDiv.innerHTML += remHtml + '</div>';
+      listsDiv.querySelectorAll(".badge-pending").forEach(function (b) {
+        b.onclick = function () { startPendingDaily(b.getAttribute("data-cat")); };
+      });
+    } else {
+      listsDiv.innerHTML += '<div style="font-size:12px; color:var(--success); font-weight:600; margin-top:6px;">🎉 All daily inspections completed for today!</div>';
+    }
+
+    var historyDiv = document.getElementById("insp-history-list");
+    historyDiv.innerHTML = "";
+    if (!data.history || data.history.length === 0) {
+      historyDiv.innerHTML = '<div style="font-size:12px; color:#636e72; text-align:center; padding:8px;">No inspections recorded yet.</div>';
+      return;
+    }
+    data.history.forEach(function (day) {
+      var dayDiv = document.createElement("div");
+      dayDiv.className = "history-day";
+      var dayHtml = '<div class="history-day-header"><span>📅 ' + esc(day.date) + '</span><span>' + day.items.length + ' Completed</span></div>';
+      day.items.forEach(function (item) {
+        dayHtml += '<div class="history-item"><span>' + (categoryImages[item.category] || "🔍") + ' ' + esc(item.category) + '<span class="freq-pill">' + esc(item.frequency) + '</span></span><span style="color:#636e72;">' + esc(item.time) + '</span></div>';
+      });
+      dayDiv.innerHTML = dayHtml;
+      historyDiv.appendChild(dayDiv);
+    });
+  }
+
+  function refreshInspectorDashboard() {
+    if (!session.token) return;
+    api("getInspectorDashboard").then(renderInspectorDashboard).catch(function () {});
+  }
+
+  function startPendingDaily(cat) {
+    currentFrequency = "Daily";
+    history.pushState({ page: 'subMenu', freq: 'Daily' }, "", "");
+    show("main-menu-view", false);
+    openForm(cat);
+  }
+
+  // ------------------------------ manager dashboard
+  function categoriesFor(freq) {
+    return freq === "Daily" ? DAILY : (freq === "Weekly" ? WEEKLY : MONTHLY);
+  }
+
+  function renderManagerTab(freq) {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) { btn.classList.remove('active'); });
+    document.getElementById('tab-' + freq).classList.add('active');
+
+    var container = document.getElementById("manager-stats-container");
+    container.innerHTML = "";
+
+    categoriesFor(freq).forEach(function (cat) {
+      var stat = globalStats[cat] || { total: 0, rate: 0 };
+      var iconHtml = categoryImages[cat] || "📊";
+
+      var rateClass = "rate-high";
+      if (stat.rate < 60) rateClass = "rate-low";
+      else if (stat.rate < 85) rateClass = "rate-med";
+      if (stat.total === 0) rateClass = "";
+
+      var div = document.createElement("div");
+      div.className = "stat-card";
+
+      var inner = "";
+      if (stat.total > 0) {
+        div.onclick = function () { showCategoryDetails(cat); };
+        inner += '<div style="position:absolute; top:8px; right:12px; color:#ccc; font-size:10px;">🔍 Details</div>';
+      } else {
+        div.style.cursor = "default";
+      }
+      inner += '<div class="stat-title"><span style="font-size: 24px;">' + iconHtml + '</span> ' + esc(cat) + '</div>' +
+        '<div class="stat-data">' +
+        '<div>Audits<br><span class="stat-value">' + stat.total + '</span></div>' +
+        '<div>Compliant<br><span class="stat-rate ' + rateClass + '">' + (stat.total > 0 ? stat.rate + '%' : '-') + '</span></div>' +
+        '</div>';
+      div.innerHTML = inner;
+      container.appendChild(div);
+    });
+  }
+
+  function showCategoryDetails(cat) {
+    history.pushState({ page: 'managerDetails' }, "", "");
+    show("manager-dashboard-main", false);
+    show("manager-details-view", true);
+
+    document.getElementById("manager-details-title").innerHTML = (categoryImages[cat] || "📊") + " " + esc(cat);
+    var contentDiv = document.getElementById("manager-details-content");
+    contentDiv.innerHTML = "";
+
+    var stat = globalStats[cat];
+    if (!stat || !stat.questions || stat.questions.length === 0) {
+      contentDiv.innerHTML = "<p style='text-align:center;'>No detailed data available yet.</p>";
+      return;
+    }
+
+    var html = "";
+    stat.questions.forEach(function (q, index) {
+      var color = "var(--success)";
+      if (q.rate < 60) color = "var(--danger)";
+      else if (q.rate < 85) color = "#f39c12";
+
+      html += '<div class="detail-item"><div class="detail-q">' + (index + 1) + '. ' + esc(q.text) + '</div>';
+      if (q.rate === -1) {
+        html += '<div class="detail-stats" style="color:#aaa;"><em>(Text/Information Field)</em></div>';
+      } else {
+        html += '<div class="detail-stats">' +
+          '<span>Compliant: <b>' + q.compliant + '</b></span>' +
+          '<span>Non-Compliant: <b style="color:var(--danger)">' + q.nonCompliant + '</b></span>' +
+          '<span style="color:' + color + '; font-weight:bold;">' + q.rate + '%</span></div>' +
+          '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ' + q.rate + '%; background-color: ' + color + ';"></div></div>';
+      }
+      html += '</div>';
+    });
+    contentDiv.innerHTML = html;
+  }
+
+  function backToManagerDashboard() { history.back(); }
+
+  // ------------------------------ inspector menus
+  function showMainMenu(fromHistory) {
+    if (!fromHistory) history.pushState({ page: 'mainMenu' }, "", "");
+    show("main-menu-view", true); show("sub-menu-view", false); show("form-view", false);
+  }
+
+  function backToMainMenu() { showMainMenu(); }
+
+  function showSubMenu(frequency, fromHistory) {
+    currentFrequency = frequency;
+    if (!fromHistory) history.pushState({ page: 'subMenu', freq: frequency }, "", "");
+
+    show("main-menu-view", false); show("sub-menu-view", true); show("form-view", false);
+    document.getElementById("sub-menu-title").innerText = frequency + " Inspections";
+
+    var subMenuDiv = document.getElementById("sub-menu-buttons");
+    subMenuDiv.innerHTML = "";
+
+    categoriesFor(frequency).forEach(function (cat) {
+      if (!categoryQuestions[cat]) return;
+      var btn = document.createElement("button");
+      btn.className = "card-btn";
+      btn.innerHTML = "<span class='btn-icon'>" + (categoryImages[cat] || "🔍") + "</span>" + esc(cat);
+      btn.onclick = function () { openForm(cat, false); };
+      subMenuDiv.appendChild(btn);
+    });
+  }
+
+  function backToSubMenu() { showSubMenu(currentFrequency); }
+
+  // ------------------------------ inspection form
+  function openForm(category) {
+    currentCategory = category;
+    show("sub-menu-view", false); show("form-view", true);
+    document.getElementById("form-title").innerText = currentCategory;
+
+    document.getElementById("inspectionForm").reset();
+    var container = document.getElementById("dynamic-questions-container");
+    container.innerHTML = "";
+
+    categoryQuestions[category].forEach(function (question, index) {
+      var div = document.createElement("div");
+      div.className = "dynamic-group";
+      div.id = "group-q" + index;
+      div.setAttribute("data-index", index);
+
+      var qLower = question.toLowerCase();
+      var isTextInput = qLower.includes("date") && (qLower.includes("area") || qLower.includes("location"));
+      div.setAttribute("data-text", isTextInput ? "1" : "0");
+
+      if (isTextInput) {
+        div.innerHTML =
+          '<label class="q-label">' + (index + 1) + '. ' + esc(question) + '</label>' +
+          '<textarea class="dynamic-input" rows="3" placeholder="Write Date, Area, and Location details here..."></textarea>';
+      } else {
+        div.innerHTML =
+          '<label class="q-label">' + (index + 1) + '. ' + esc(question) + '</label>' +
+          '<select class="dynamic-select" onchange="checkDynamicStatus(this, ' + index + ')">' +
+          '<option value="">-- Select Status --</option>' +
+          '<option value="Compliant" style="background-color: #d4edda; color: #155724;">Compliant</option>' +
+          '<option value="Not Compliant" style="background-color: #f8d7da; color: #721c24;">Not Compliant</option>' +
+          '</select>' +
+          '<div class="action-container" id="action-container-' + index + '">' +
+          '<label style="color: var(--danger); font-size: 13px; font-weight: 600;">Action Required: Details & Photo</label>' +
+          '<input type="text" id="remark-' + index + '" class="remark-input" placeholder="Write remarks here...">' +
+          '<label class="file-upload-label" for="photoInput-' + index + '" id="fileNameDisplay-' + index + '">📸 Tap to upload photo</label>' +
+          '<input type="file" id="photoInput-' + index + '" accept="image/*" capture="environment" onchange="updateSpecificFileName(' + index + ')">' +
+          '</div>';
+      }
+      container.appendChild(div);
+    });
+  }
+
+  function checkDynamicStatus(selectElement, index) {
+    var actionContainer = document.getElementById("action-container-" + index);
+    if (!actionContainer) return;
+
+    var fileInput = document.getElementById("photoInput-" + index);
+    var fileDisplay = document.getElementById("fileNameDisplay-" + index);
+    var remarkInput = document.getElementById("remark-" + index);
+
+    if (selectElement.value === "Not Compliant") {
+      selectElement.style.backgroundColor = "#f8d7da";
+      selectElement.style.color = "#721c24";
+      actionContainer.style.display = "block";
+    } else {
+      if (selectElement.value === "Compliant") {
+        selectElement.style.backgroundColor = "#d4edda";
+        selectElement.style.color = "#155724";
+      } else {
+        selectElement.style.backgroundColor = "#fff";
+        selectElement.style.color = "initial";
+      }
+      actionContainer.style.display = "none";
+      fileInput.value = "";
+      remarkInput.value = "";
+      fileDisplay.innerText = "📸 Tap to upload photo";
+      fileDisplay.style.backgroundColor = "#fff5f5";
+      fileDisplay.style.borderColor = "var(--danger)";
+      fileDisplay.style.color = "var(--danger)";
+    }
+  }
+
+  function updateSpecificFileName(index) {
+    var fileInput = document.getElementById("photoInput-" + index);
+    var display = document.getElementById("fileNameDisplay-" + index);
+    if (fileInput.files.length > 0) {
+      display.innerText = "✅ " + fileInput.files[0].name;
+      display.style.backgroundColor = "#e8f5e9";
+      display.style.borderColor = "var(--success)";
+      display.style.color = "var(--success-dark)";
+    } else {
+      display.innerText = "📸 Tap to upload photo";
+      display.style.backgroundColor = "#fff5f5";
+      display.style.borderColor = "var(--danger)";
+      display.style.color = "var(--danger)";
+    }
+  }
+
+  // Resize + compress photos before upload (phone photos are often 4-8 MB)
+  function compressImage(file, maxDim, quality) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var w = img.width, h = img.height;
+        var s = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.round(w * s); h = Math.round(h * s);
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Could not read the selected photo.")); };
+      img.src = url;
+    });
+  }
+
+  async function handleFormSubmit(event) {
+    event.preventDefault();
+    var isValid = true;
+    var answersData = [];
+    var questions = categoryQuestions[currentCategory];
+    var groups = document.querySelectorAll(".dynamic-group");
+
+    var submitBtn = document.querySelector("#form-view .btn-success");
+
+    try {
+      for (var i = 0; i < groups.length; i++) {
+        var group = groups[i];
+        var qText = questions[i];
+        var isText = group.getAttribute("data-text") === "1";
+
+        group.classList.remove("error-highlight");
+        var actionContainer = document.getElementById("action-container-" + i);
+        if (actionContainer) actionContainer.classList.remove("error-highlight");
+
+        if (isText) {
+          var inputField = group.querySelector(".dynamic-input");
+          if (!inputField.value.trim()) { group.classList.add("error-highlight"); isValid = false; }
+          else answersData.push({ question: qText, status: inputField.value.trim(), remark: "", photoData: null, photoName: null });
+        } else {
+          var select = group.querySelector(".dynamic-select");
+          var fileInput = document.getElementById("photoInput-" + i);
+          var remarkInput = document.getElementById("remark-" + i);
+
+          if (!select.value) {
+            group.classList.add("error-highlight");
+            isValid = false;
+          } else {
+            var ans = { question: qText, status: select.value, remark: "", photoData: null, photoName: null };
+            if (select.value === "Not Compliant") {
+              ans.remark = remarkInput.value;
+              if (!fileInput.files || fileInput.files.length === 0) {
+                actionContainer.classList.add("error-highlight");
+                isValid = false;
+              } else if (isValid) {
+                var file = fileInput.files[0];
+                ans.photoData = await compressImage(file, 1280, 0.7);
+                ans.photoName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+              }
+            }
+            answersData.push(ans);
+          }
+        }
+      }
+    } catch (err) {
+      alert(err.message);
+      return;
+    }
+
+    if (!isValid) {
+      alert("Please answer all questions and upload required photos for 'Not Compliant' items.");
+      return;
+    }
+
+    submitBtn.innerHTML = "⏳ Submitting... Please wait";
+    submitBtn.disabled = true;
+
+    api("submitData", {
+      data: { frequency: currentFrequency, category: currentCategory, answers: answersData }
+    }).then(function (response) {
+      alert(response);
+      document.getElementById("inspectionForm").reset();
+      refreshInspectorDashboard();
+      history.back();
+    }).catch(function (error) {
+      alert("Error during submission: " + error.message);
+    }).then(function () {
+      submitBtn.innerHTML = "Submit Report";
+      submitBtn.disabled = false;
+    });
+  }
+</script>
+</body>
+</html>
